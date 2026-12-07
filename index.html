@@ -38,8 +38,13 @@
       .panel-yes.on,
       .panel-no.on {
         justify-content: center;
+        align-items: center;
         text-align: center;
         min-height: calc(100dvh - 80px);
+      }
+      .panel-no.on {
+        gap: 8px;
+        padding: 24px 8px 32px;
       }
       .panel-open.on {
         align-items: center;
@@ -197,8 +202,19 @@
         z-index: 3;
       }
       .back {
-        margin-top: 28px;
+        margin-top: 8px;
         width: min(100%, 240px);
+        position: relative;
+        z-index: 6;
+        pointer-events: auto;
+        cursor: pointer;
+        -webkit-tap-highlight-color: rgba(226, 201, 138, 0.35);
+        touch-action: manipulation;
+      }
+      .panel-no .message {
+        opacity: 1;
+        transform: none;
+        width: 100%;
       }
       .message {
         opacity: 0;
@@ -379,8 +395,8 @@
             <p>Thank you for being honest with me.</p>
             <p>I am still here.</p>
             <p>We can talk whenever you want.</p>
-            <button type="button" class="next back" id="back-ask">Back</button>
           </div>
+          <button type="button" class="next back" id="back-ask">Back</button>
         </section>
       </div>
       <div class="next-bar">
@@ -483,7 +499,8 @@
 
         document
           .getElementById("back-ask")
-          .addEventListener("click", function () {
+          .addEventListener("click", function (event) {
+            event.preventDefault();
             startSong();
             show("ask");
           });
