@@ -1,0 +1,586 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>For Althea</title>
+    <link rel="stylesheet" href="night.css" />
+    <style>
+      .phone {
+        overflow: hidden;
+        overflow-anchor: none;
+      }
+      .phone.landing-mode {
+        padding-bottom: 0;
+      }
+      .sheet {
+        padding-bottom: 28px;
+        overflow-y: auto;
+        overflow-anchor: none;
+        -webkit-overflow-scrolling: touch;
+        flex: 1;
+        min-height: 0;
+      }
+      .phone.landing-mode .sheet {
+        padding: 8px 20px 0;
+        padding-bottom: calc(88px + env(safe-area-inset-bottom));
+      }
+      .panel {
+        display: none;
+      }
+      .panel.on {
+        display: flex;
+        flex-direction: column;
+        flex: 1;
+      }
+      .panel-open.on,
+      .panel-ask.on,
+      .panel-yes.on,
+      .panel-no.on {
+        justify-content: center;
+        text-align: center;
+        min-height: calc(100dvh - 80px);
+      }
+      .panel-open.on {
+        align-items: center;
+        gap: 12px;
+        padding: 24px 8px;
+      }
+      .panel-ask.on {
+        align-items: center;
+      }
+      .panel-ask .live,
+      .panel-ask h1 {
+        align-self: stretch;
+        text-align: left;
+      }
+      .panel-ask .card {
+        width: 100%;
+      }
+      .open-name {
+        font-family: Georgia, serif;
+        font-size: clamp(40px, 12vw, 56px);
+        font-weight: 400;
+        color: #f6f1e7;
+        margin: 0;
+        letter-spacing: 0.02em;
+      }
+      .open-line {
+        font-family: Georgia, serif;
+        font-size: clamp(20px, 5.5vw, 26px);
+        color: #e2c98a;
+        margin: 0 0 28px;
+      }
+      .open-start {
+        width: min(100%, 240px);
+      }
+      .gallery {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+        margin: 18px 0 12px;
+        align-items: stretch;
+      }
+      .gallery img {
+        width: 100%;
+        aspect-ratio: 1;
+        object-fit: cover;
+        border-radius: 14px;
+        border: 1px solid rgba(255, 250, 240, 0.1);
+        display: block;
+        background: rgba(0, 0, 0, 0.25);
+      }
+      .gallery img.booth {
+        aspect-ratio: 1 / 2.4;
+        object-fit: cover;
+        object-position: center top;
+      }
+      .say {
+        font-family: Georgia, serif;
+        font-size: clamp(15px, 4.2vw, 18px);
+        line-height: 1.35;
+        color: #f6f1e7;
+        margin: 0;
+        padding: 14px 12px;
+        border-radius: 16px;
+        background: rgba(255, 250, 240, 0.06);
+        border: 1px solid rgba(255, 250, 240, 0.1);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        min-height: 100%;
+      }
+      .say.gold {
+        color: #e2c98a;
+      }
+      .say.wide {
+        grid-column: 1 / -1;
+        padding: 16px 18px;
+        font-size: clamp(17px, 4.8vw, 21px);
+      }
+      .say.tilt-l {
+        transform: rotate(-2.5deg);
+      }
+      .say.tilt-r {
+        transform: rotate(2.2deg);
+      }
+      .next-bar {
+        display: none;
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 3;
+        padding: 14px max(22px, env(safe-area-inset-right))
+          max(18px, env(safe-area-inset-bottom))
+          max(22px, env(safe-area-inset-left));
+        background: linear-gradient(
+          to top,
+          rgba(18, 17, 15, 0.96) 55%,
+          rgba(18, 17, 15, 0)
+        );
+      }
+      .phone.landing-mode .next-bar {
+        display: block;
+      }
+      .next-row {
+        margin-top: 28px;
+      }
+      .next {
+        display: block;
+        width: 100%;
+        text-align: center;
+        text-decoration: none;
+        color: #1a1916;
+        background: #e2c98a;
+        border: none;
+        border-radius: 999px;
+        padding: 14px 18px;
+        font-family: Georgia, serif;
+        font-size: 18px;
+        cursor: pointer;
+      }
+      .choices {
+        margin-top: 28px;
+        min-height: 72px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 16px;
+        position: relative;
+      }
+      .yes,
+      .no {
+        appearance: none;
+        border: none;
+        border-radius: 999px;
+        padding: 14px 28px;
+        font-family: Georgia, serif;
+        font-size: 18px;
+        cursor: pointer;
+        touch-action: none;
+        user-select: none;
+        -webkit-user-select: none;
+      }
+      .yes {
+        background: #e2c98a;
+        color: #1a1916;
+        position: relative;
+        z-index: 2;
+      }
+      .no {
+        background: rgba(255, 250, 240, 0.08);
+        color: #d9c7a2;
+        border: 1px solid rgba(255, 250, 240, 0.18);
+        position: relative;
+        z-index: 3;
+      }
+      .back {
+        margin-top: 28px;
+        width: min(100%, 240px);
+      }
+      .message {
+        opacity: 0;
+        transform: translateY(12px);
+        transition:
+          opacity 0.9s ease,
+          transform 0.9s ease;
+      }
+      .message.show {
+        opacity: 1;
+        transform: translateY(0);
+      }
+      .message p {
+        font-family: Georgia, serif;
+        font-size: clamp(22px, 6.2vw, 28px);
+        line-height: 1.5;
+        color: #f6f1e7;
+        margin: 0 0 14px;
+      }
+      .note {
+        margin-top: 18px;
+        font-size: 13px;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: #c8b48a;
+      }
+      #sky {
+        position: absolute;
+        inset: 0;
+        z-index: 3;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        transition: opacity 1s ease;
+        display: none;
+      }
+      #sky.on {
+        display: block;
+      }
+      #sky.fade {
+        opacity: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <audio
+      id="song"
+      src="audio/temp-song.mp3"
+      loop
+      preload="auto"
+      playsinline
+    ></audio>
+    <template id="landing-template">
+      <div class="live"><span class="dot"></span> For you</div>
+      <h1>Althea</h1>
+      <div class="gallery">
+        <p class="say wide gold">My beloved queen 👑</p>
+        <img src="media/photo-booth-1.png" alt="" class="booth" />
+        <img src="media/photo-booth-2.png" alt="" class="booth" />
+        <p class="say tilt-l">My lovely princess 👸</p>
+        <p class="say gold tilt-r">My cigarettes 🚬</p>
+        <img src="media/us1.png" alt="" />
+        <img src="media/us2.png" alt="" />
+        <p class="say wide">My stress reliever 😌</p>
+        <img src="media/us3.png" alt="" />
+        <img src="media/us4.png" alt="" />
+        <img src="media/us5.png" alt="" />
+        <img src="media/us6.png" alt="" />
+        <p class="say tilt-l">My cutie pie 🥧</p>
+        <p class="say gold tilt-r">My sunshine ☀️</p>
+        <p class="say wide gold">My baby girl 💕</p>
+        <img src="media/her3.png" alt="" />
+        <img src="media/her4.png" alt="" />
+        <img src="media/her6.png" alt="" />
+        <img src="media/her9.png" alt="" />
+        <p class="say wide">My soft place 🤗</p>
+        <img src="media/her10.png" alt="" />
+        <img src="media/her11.png" alt="" />
+        <p class="say gold tilt-l">My pretty girl ✨</p>
+        <p class="say tilt-r">My warm hug 🫂</p>
+        <p class="say wide gold">My happy pill 💊</p>
+        <img src="media/her16.png" alt="" />
+        <img src="media/her21.png" alt="" />
+        <p class="say tilt-l">My sweetest smile 😊</p>
+        <p class="say gold tilt-r">My calm night 🌃</p>
+        <p class="say wide">My little star ⭐</p>
+      </div>
+    </template>
+    <main class="phone" id="phone">
+      <div class="field" aria-hidden="true">
+        <div class="bloom b2"></div>
+        <div class="bloom b3"></div>
+        <div class="bloom b4"></div>
+      </div>
+      <canvas id="sky" aria-hidden="true"></canvas>
+      <div class="sheet">
+        <section class="panel panel-open on" id="panel-open" data-panel="open">
+          <h1 class="open-name">Althea</h1>
+          <p class="open-line">my beloved queen</p>
+          <button type="button" class="next open-start" id="to-landing">
+            Start
+          </button>
+        </section>
+
+        <section
+          class="panel"
+          id="panel-landing"
+          data-panel="landing"
+        ></section>
+
+        <section class="panel" id="panel-letter" data-panel="letter">
+          <div class="live">
+            <span class="dot"></span> While we are on the call
+          </div>
+          <h1>Althea</h1>
+          <p>I remember that time when we tried the online photo booth.</p>
+          <p>We were not in the same room, but I still felt close to you.</p>
+          <p>
+            I kept the photos that we took, everytime I look at them, I miss
+            you, and I smile.
+          </p>
+          <p>
+            HuggyWaggy was in your arms. I wish I could have been beside you at
+            that moment.
+          </p>
+          <p>
+            It was such a lovely experience, we did some silly poses, we
+            laughed, and we had so much fun.
+          </p>
+          <p>I remember one night I fell asleep while you were still there.</p>
+          <p>
+            I felt calm, I felt safe, I felt happy. I did not want that call to
+            end.
+          </p>
+          <p>
+            I remember the other nights, when we stay until one of us sleeps. I
+            feel warm on those nights. I feel sure.
+          </p>
+          <p>
+            You are so sweet to me. You are so kind. You understand me. You do
+            not judge me. You accepted me as I am. You value me. You treasure
+            me. These moments are how I choose you.
+          </p>
+          <div class="next-row">
+            <button type="button" class="next" id="to-ask">Next</button>
+          </div>
+        </section>
+
+        <section class="panel panel-ask" id="panel-ask" data-panel="ask">
+          <div class="live">
+            <span class="dot"></span> While we are on the call
+          </div>
+          <h1>Althea</h1>
+          <div class="card">
+            <p class="ask">May I court you?</p>
+            <p class="bisaya">Pwede ba ko manguyab nimo?</p>
+          </div>
+          <div class="choices">
+            <button type="button" class="yes" id="to-yes">Yes</button>
+            <button type="button" class="no" id="no">No</button>
+          </div>
+        </section>
+
+        <section class="panel panel-yes" id="panel-yes" data-panel="yes">
+          <div class="message" id="message">
+            <p>You said yes.</p>
+            <p>We waited for this.</p>
+            <p>I am so happy.</p>
+            <p>From today, I get to court you.</p>
+            <p>I get to be your suitor.</p>
+            <p>Thank you for saying yes.</p>
+          </div>
+        </section>
+
+        <section class="panel panel-no" id="panel-no" data-panel="no">
+          <div class="message show" id="no-message">
+            <p>That is okay.</p>
+            <p>Thank you for being honest with me.</p>
+            <p>I am still here.</p>
+            <p>We can talk whenever you want.</p>
+            <button type="button" class="next back" id="back-ask">Back</button>
+          </div>
+        </section>
+      </div>
+      <div class="next-bar">
+        <button type="button" class="next" id="to-letter">Next</button>
+      </div>
+    </main>
+    <script>
+      (function () {
+        var song = document.getElementById("song");
+        var phone = document.getElementById("phone");
+        var landingTemplate = document.getElementById("landing-template");
+        var panels = {
+          open: document.getElementById("panel-open"),
+          landing: document.getElementById("panel-landing"),
+          letter: document.getElementById("panel-letter"),
+          ask: document.getElementById("panel-ask"),
+          yes: document.getElementById("panel-yes"),
+          no: document.getElementById("panel-no"),
+        };
+        var sky = document.getElementById("sky");
+        var message = document.getElementById("message");
+        var fireworksStarted = false;
+        var landingReady = false;
+
+        var sheet = phone.querySelector(".sheet");
+
+        function resetScroll() {
+          if (document.activeElement && document.activeElement.blur) {
+            document.activeElement.blur();
+          }
+          window.scrollTo(0, 0);
+          document.documentElement.scrollTop = 0;
+          document.body.scrollTop = 0;
+          phone.scrollTop = 0;
+          if (sheet) sheet.scrollTop = 0;
+        }
+
+        function show(name) {
+          Object.keys(panels).forEach(function (key) {
+            panels[key].classList.toggle("on", key === name);
+          });
+          phone.classList.toggle("landing-mode", name === "landing");
+          resetScroll();
+          requestAnimationFrame(function () {
+            resetScroll();
+            requestAnimationFrame(resetScroll);
+          });
+          if (name === "yes") startFireworks();
+        }
+
+        function startSong() {
+          var play = song.play();
+          if (play && play.catch) play.catch(function () {});
+        }
+
+        function stopSong() {
+          song.pause();
+          song.currentTime = 0;
+        }
+
+        function loadLanding() {
+          if (landingReady) return;
+          panels.landing.appendChild(landingTemplate.content.cloneNode(true));
+          landingReady = true;
+        }
+
+        document
+          .getElementById("to-landing")
+          .addEventListener("click", function () {
+            startSong();
+            loadLanding();
+            show("landing");
+          });
+
+        document
+          .getElementById("to-letter")
+          .addEventListener("click", function () {
+            startSong();
+            show("letter");
+          });
+
+        document
+          .getElementById("to-ask")
+          .addEventListener("click", function () {
+            startSong();
+            show("ask");
+          });
+
+        document
+          .getElementById("to-yes")
+          .addEventListener("click", function () {
+            stopSong();
+            show("yes");
+          });
+
+        document.getElementById("no").addEventListener("click", function () {
+          startSong();
+          show("no");
+        });
+
+        document
+          .getElementById("back-ask")
+          .addEventListener("click", function () {
+            startSong();
+            show("ask");
+          });
+
+        function startFireworks() {
+          if (fireworksStarted) return;
+          fireworksStarted = true;
+          sky.classList.add("on");
+          var ctx = sky.getContext("2d");
+          var particles = [];
+          var running = true;
+          var start = performance.now();
+          var duration = 4000;
+          var colors = ["#e2c98a", "#f6f1e7", "#e07a5f", "#9ec5a0", "#f0d9a0"];
+          var bangSrcs = [
+            "audio/firework-1.mp3",
+            "audio/firework-2.mp3",
+            "audio/firework-3.mp3",
+          ];
+
+          function playBang() {
+            var src = bangSrcs[(Math.random() * bangSrcs.length) | 0];
+            var bang = new Audio(src);
+            bang.volume = 0.5;
+            var play = bang.play();
+            if (play && play.catch) play.catch(function () {});
+          }
+
+          function resize() {
+            sky.width = sky.clientWidth * devicePixelRatio;
+            sky.height = sky.clientHeight * devicePixelRatio;
+            ctx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
+          }
+
+          function spawnBurst() {
+            playBang();
+            var x = 40 + Math.random() * (sky.clientWidth - 80);
+            var y = 40 + Math.random() * (sky.clientHeight * 0.7);
+            var color = colors[(Math.random() * colors.length) | 0];
+            var count = 28 + ((Math.random() * 18) | 0);
+            for (var i = 0; i < count; i++) {
+              var angle = (Math.PI * 2 * i) / count + Math.random() * 0.2;
+              var speed = 1.4 + Math.random() * 3.2;
+              particles.push({
+                x: x,
+                y: y,
+                vx: Math.cos(angle) * speed,
+                vy: Math.sin(angle) * speed,
+                life: 1,
+                decay: 0.012 + Math.random() * 0.018,
+                color: color,
+                size: 1.5 + Math.random() * 2.2,
+              });
+            }
+          }
+
+          function frame(now) {
+            if (!running && particles.length === 0) return;
+            ctx.clearRect(0, 0, sky.clientWidth, sky.clientHeight);
+
+            if (running && now - start < duration) {
+              if (Math.random() < 0.18) spawnBurst();
+            } else if (running) {
+              running = false;
+              sky.classList.add("fade");
+              setTimeout(function () {
+                message.classList.add("show");
+              }, 700);
+            }
+
+            for (var i = particles.length - 1; i >= 0; i--) {
+              var p = particles[i];
+              p.x += p.vx;
+              p.y += p.vy;
+              p.vy += 0.035;
+              p.life -= p.decay;
+              if (p.life <= 0) {
+                particles.splice(i, 1);
+                continue;
+              }
+              ctx.globalAlpha = Math.max(0, p.life);
+              ctx.fillStyle = p.color;
+              ctx.beginPath();
+              ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+              ctx.fill();
+            }
+            ctx.globalAlpha = 1;
+            requestAnimationFrame(frame);
+          }
+
+          resize();
+          window.addEventListener("resize", resize);
+          spawnBurst();
+          spawnBurst();
+          requestAnimationFrame(frame);
+        }
+      })();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,145 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: #12110f;
+  font-family: "Segoe UI", sans-serif;
+  color: #f6f1e7;
+}
+
+.phone {
+  width: min(430px, 100%);
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: max(28px, env(safe-area-inset-top))
+    max(22px, env(safe-area-inset-right))
+    max(28px, env(safe-area-inset-bottom))
+    max(22px, env(safe-area-inset-left));
+  position: relative;
+  overflow: hidden;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  background:
+    radial-gradient(
+      420px 280px at 80% 0%,
+      rgba(226, 180, 90, 0.28),
+      transparent 60%
+    ),
+    radial-gradient(
+      300px 220px at 0% 100%,
+      rgba(70, 110, 75, 0.35),
+      transparent 70%
+    ),
+    #1a1916;
+}
+
+.field {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.bloom {
+  position: absolute;
+  aspect-ratio: 1;
+  background: url("sunflower-gloss.png") center / contain no-repeat;
+}
+
+.b2 {
+  width: 174px;
+  top: -34px;
+  right: -32px;
+  opacity: 0.8;
+  filter: blur(1px);
+  transform: scaleX(-1) rotate(8deg);
+}
+
+.b3 {
+  width: 86px;
+  top: 60%;
+  left: -34px;
+  opacity: 0.46;
+  filter: blur(5px);
+  transform: rotate(16deg);
+}
+
+.b4 {
+  width: 118px;
+  bottom: -24px;
+  right: -28px;
+  opacity: 0.66;
+  filter: blur(2.4px);
+  transform: rotate(4deg);
+}
+
+.sheet {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  padding: 8px 28px 4px;
+}
+
+.live {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #d9c7a2;
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #e07a5f;
+}
+
+h1 {
+  font-family: Georgia, serif;
+  font-weight: normal;
+  font-size: clamp(36px, 11vw, 46px);
+  margin: 28px 0 12px;
+}
+
+p {
+  font-size: clamp(16px, 4.4vw, 17px);
+  line-height: 1.6;
+  color: #ebe4d6;
+  margin: 0 0 12px;
+  overflow-wrap: anywhere;
+}
+
+.card {
+  margin-top: 22px;
+  background: rgba(255, 250, 240, 0.06);
+  border: 1px solid rgba(255, 250, 240, 0.12);
+  border-radius: 18px;
+  padding: 18px;
+}
+
+.ask {
+  font-family: Georgia, serif;
+  font-size: clamp(28px, 8vw, 32px);
+  margin: 0;
+  color: #fff;
+}
+
+.bisaya {
+  margin: 14px 0 0;
+  color: #e2c98a;
+  font-size: 15px;
+}
